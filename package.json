@@ -1,0 +1,42 @@
+{
+  "author": "Refrased",
+  "bin": {
+    "promptci": "bin/promptci.js"
+  },
+  "bugs": {
+    "url": "https://github.com/Refrased/promptci/issues"
+  },
+  "description": "Regression tests for LLM prompts, in CI. Zero dependencies.",
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "homepage": "https://refrased.dev",
+  "keywords": [
+    "llm",
+    "prompt",
+    "testing",
+    "regression",
+    "ci",
+    "openai",
+    "cli"
+  ],
+  "license": "MIT",
+  "main": "lib/cli.js",
+  "name": "promptci",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Refrased/promptci.git"
+  },
+  "scripts": {
+    "demo": "node bin/promptci.js run examples/support-bot.promptci.yml",
+    "test": "node --test"
+  },
+  "version": "0.1.0"
+}
