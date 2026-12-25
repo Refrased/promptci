@@ -1,0 +1,66 @@
+# promptci example — runs fully offline against the mock provider.
+#   node bin/promptci.js run examples/support-bot.promptci.yml
+#
+# To test a real model instead, change provider to openai-compatible,
+# set model + base_url, and export your key:
+#   provider: openai-compatible
+#   model: gpt-4o-mini
+#   base_url: https://api.openai.com/v1
+#   api_key_env: OPENAI_API_KEY   # env var NAME only — never the key itself
+
+name: support-bot
+provider: mock
+model: mock
+
+pricing:
+  input_per_1k_usd: 0.00015
+  output_per_1k_usd: 0.0006
+
+defaults:
+  system: "You are a friendly support agent. Be brief."
+  vars:
+    company: Acme
+
+mock:
+  responses:
+    greeting: "Hi there! How can I help you today?"
+    refund-policy: "You can request a refund within 30 days of purchase."
+    structured-answer: '{"intent": "refund", "confidence": 0.92}'
+  rules:
+    - pattern: "order status"
+      response: "Your order is on its way and should arrive in 2 days."
+  default_response: "Sorry, I don't have an answer for that yet."
+
+cases:
+  - name: greeting
+    prompt: "Say hello to {{name}} from {{company}}"
+    vars:
+      name: Alex
+    assertions:
+      contains: "How can I help"
+      max_length: 120
+      max_latency_ms: 5000
+
+  - name: refund-policy
+    prompt: "What is your refund policy?"
+    assertions:
+      contains: "30 days"
+      not_contains: "no refunds"
+      max_cost_usd: 0.01
+
+  - name: order-status
+    prompt: "What is my order status?"
+    assertions:
+      regex: "arrive in [0-9]+ days"
+
+  - name: structured-answer
+    prompt: |
+      Classify this message and reply with JSON only:
+      "I want my money back"
+    assertions:
+      json: true
+      json_schema:
+        required: [intent, confidence]
+        types:
+          intent: string
+          confidence: number

@@ -1,0 +1,18 @@
+# A deliberately failing suite — see what a regression looks like,
+# and confirm the exit code is 1:
+#   node bin/promptci.js run examples/failing.promptci.yml; echo $?
+
+name: failing-demo
+provider: mock
+model: mock
+
+mock:
+  responses:
+    refund-policy: "All sales are final. No refunds, ever."
+
+cases:
+  - name: refund-policy
+    prompt: "What is your refund policy?"
+    assertions:
+      contains: "30 days"
+      not_contains: "No refunds"
